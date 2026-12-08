@@ -10,6 +10,7 @@ import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.media.AudioManager;
 import android.media.MediaPlayer;
+import android.media.MediaRecorder;
 import android.net.Uri;
 import android.os.AsyncTask;
 import android.os.Bundle;
@@ -89,6 +90,23 @@ public final class ChatActivity extends Activity {
     private TextView voiceTimeView;
     private String voiceTimeText = "";
 
+    private MediaRecorder voiceRecorder;
+    private boolean recordingVoice;
+    private File recordingFile;
+    private Button voiceButton;
+    private long recordingStartedAt;
+    private final Handler recordHandler = new Handler(Looper.getMainLooper());
+    private final Runnable recordTicker = new Runnable() {
+        public void run() {
+            if (!recordingVoice) return;
+            if (voiceButton != null) {
+                voiceButton.setText(L.t("停止 ", "Stop ")
+                        + formatDuration((int) (System.currentTimeMillis() - recordingStartedAt)));
+            }
+            recordHandler.postDelayed(this, 1000);
+        }
+    };
+
     private final Handler pollHandler = new Handler(Looper.getMainLooper());
     private final Runnable pollTask = new Runnable() {
         public void run() {
@@ -161,6 +179,7 @@ public final class ChatActivity extends Activity {
     @Override
     protected void onPause() {
         pollHandler.removeCallbacks(pollTask);
+        cancelRecording();
         stopVoice();
         session.setActiveKey(null);
         session.removeListener(listener);
@@ -170,6 +189,7 @@ public final class ChatActivity extends Activity {
     @Override
     protected void onDestroy() {
         pollHandler.removeCallbacks(pollTask);
+        cancelRecording();
         stopVoice();
         super.onDestroy();
     }
@@ -288,6 +308,19 @@ public final class ChatActivity extends Activity {
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         pictureLp.setMargins(dp(6), 0, 0, 0);
         bottom.addView(pictureButton, pictureLp);
+
+        voiceButton = new Button(this);
+        voiceButton.setText(L.t("语音", "Voice"));
+        voiceButton.setTextSize(12);
+        voiceButton.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                toggleRecording();
+            }
+        });
+        LinearLayout.LayoutParams voiceLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        voiceLp.setMargins(dp(6), 0, 0, 0);
+        bottom.addView(voiceButton, voiceLp);
 
         sendButton = new Button(this);
         sendButton.setText(L.t("发送", "Send"));
@@ -681,6 +714,173 @@ public final class ChatActivity extends Activity {
     private String formatDuration(int milliseconds) {
         int totalSeconds = Math.max(0, milliseconds) / 1000;
         return String.format(Locale.US, "%d:%02d", totalSeconds / 60, totalSeconds % 60);
+    }
+
+    private void toggleRecording() {
+        if (recordingVoice) {
+            stopRecordingAndSend();
+        } else {
+            startRecording();
+        }
+    }
+
+    private void startRecording() {
+        if (recordingVoice) return;
+        try {
+            recordingFile = new File(getCacheDir(),
+                    "voice_" + System.currentTimeMillis() + ".m4a");
+            MediaRecorder recorder = new MediaRecorder();
+            voiceRecorder = recorder;
+            recorder.setAudioSource(MediaRecorder.AudioSource.MIC);
+            recorder.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4);
+            recorder.setAudioEncoder(MediaRecorder.AudioEncoder.AAC);
+            recorder.setAudioEncodingBitRate(64000);
+            recorder.setAudioSamplingRate(44100);
+            recorder.setAudioChannels(1);
+            recorder.setOutputFile(recordingFile.getAbsolutePath());
+            recorder.prepare();
+            recorder.start();
+            recordingVoice = true;
+            recordingStartedAt = System.currentTimeMillis();
+            voiceButton.setText(L.t("停止 0:00", "Stop 0:00"));
+            pictureButton.setEnabled(false);
+            sendButton.setEnabled(false);
+            recordHandler.post(recordTicker);
+            Toast.makeText(this, L.t("录音中… 再点一次停止", "Recording… tap again to stop"),
+                    Toast.LENGTH_SHORT).show();
+        } catch (Exception e) {
+            releaseRecorder();
+            deleteRecordingFile();
+            if (voiceButton != null) voiceButton.setText(L.t("语音", "Voice"));
+            if (pictureButton != null) pictureButton.setEnabled(true);
+            if (sendButton != null) sendButton.setEnabled(true);
+            Toast.makeText(this, L.t("无法录音", "Cannot record audio"),
+                    Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private void stopRecordingAndSend() {
+        if (!recordingVoice) return;
+        recordingVoice = false;
+        recordHandler.removeCallbacks(recordTicker);
+
+        MediaRecorder recorder = voiceRecorder;
+        voiceRecorder = null;
+        boolean stopped = true;
+        if (recorder != null) {
+            try {
+                recorder.stop();
+            } catch (Exception e) {
+                stopped = false;
+            }
+            try {
+                recorder.release();
+            } catch (Exception ignored) {
+            }
+        }
+
+        File file = recordingFile;
+        recordingFile = null;
+        if (voiceButton != null) voiceButton.setText(L.t("语音", "Voice"));
+        if (pictureButton != null) pictureButton.setEnabled(true);
+        if (sendButton != null) sendButton.setEnabled(true);
+
+        if (!stopped || file == null || !file.exists() || file.length() < 512) {
+            if (file != null) file.delete();
+            Toast.makeText(this, L.t("录音太短", "Recording too short"),
+                    Toast.LENGTH_SHORT).show();
+            return;
+        }
+        uploadVoice(file);
+    }
+
+    private void cancelRecording() {
+        if (!recordingVoice) {
+            deleteRecordingFile();
+            return;
+        }
+        recordingVoice = false;
+        recordHandler.removeCallbacks(recordTicker);
+        releaseRecorder();
+        deleteRecordingFile();
+        if (voiceButton != null) voiceButton.setText(L.t("语音", "Voice"));
+        if (pictureButton != null) pictureButton.setEnabled(true);
+        if (sendButton != null) sendButton.setEnabled(true);
+    }
+
+    private void releaseRecorder() {
+        MediaRecorder recorder = voiceRecorder;
+        voiceRecorder = null;
+        if (recorder != null) {
+            try {
+                recorder.stop();
+            } catch (Exception ignored) {
+            }
+            try {
+                recorder.release();
+            } catch (Exception ignored) {
+            }
+        }
+    }
+
+    private void deleteRecordingFile() {
+        if (recordingFile != null) {
+            recordingFile.delete();
+            recordingFile = null;
+        }
+    }
+
+    private void uploadVoice(final File file) {
+        Toast.makeText(this, L.t("正在上传语音…", "Uploading voice…"),
+                Toast.LENGTH_SHORT).show();
+        new AsyncTask<Void, Void, Object>() {
+            protected Object doInBackground(Void... params) {
+                try {
+                    byte[] data = readFileBytes(file, 20 * 1024 * 1024);
+                    if (data.length < 512) {
+                        throw new IOException(L.t("录音太短", "Recording too short"));
+                    }
+                    return Long.valueOf(session.sendAudio(type, targetId,
+                            file.getName(), "audio/mp4", data));
+                } catch (Exception e) {
+                    return e;
+                } finally {
+                    file.delete();
+                }
+            }
+
+            protected void onPostExecute(Object result) {
+                if (result instanceof Exception) {
+                    Toast.makeText(ChatActivity.this,
+                            ((Exception) result).getMessage(), Toast.LENGTH_LONG).show();
+                } else {
+                    Toast.makeText(ChatActivity.this,
+                            L.t("语音已发送", "Voice message sent"),
+                            Toast.LENGTH_SHORT).show();
+                    long mid = ((Long) result).longValue();
+                    markRead(mid);
+                    refreshLatest();
+                }
+            }
+        }.execute();
+    }
+
+    private byte[] readFileBytes(File file, int maxBytes) throws IOException {
+        FileInputStream in = new FileInputStream(file);
+        try {
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            byte[] buffer = new byte[8192];
+            int n;
+            int total = 0;
+            while ((n = in.read(buffer)) >= 0) {
+                total += n;
+                if (total > maxBytes) throw new IOException(L.t("文件太大", "File too large"));
+                out.write(buffer, 0, n);
+            }
+            return out.toByteArray();
+        } finally {
+            in.close();
+        }
     }
 
     private void append(Session.Message message) {

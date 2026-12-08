@@ -13,7 +13,7 @@ The UI follows the system language: English on English devices, Chinese on Chine
 ## Download
 
 - [Latest release](https://github.com/duke11963/vocechat-bb10/releases/latest)
-- Current: `v1.6` (`VoceChat-BB10-1.6.apk`, ~50 KB)
+- Current: `v1.7` (`VoceChat-BB10-1.7.apk`, ~52 KB)
 
 Checksums are in [`SHA256SUMS.txt`](SHA256SUMS.txt).
 
@@ -28,6 +28,7 @@ Checksums are in [`SHA256SUMS.txt`](SHA256SUMS.txt).
   <img src="docs/screenshots/image.png" width="240" alt="Full-screen image">
   <img src="docs/screenshots/image-source.png" width="240" alt="Choose image source">
   <img src="docs/screenshots/voice.png" width="240" alt="Voice message">
+  <img src="docs/screenshots/voice-send.png" width="240" alt="Recording a voice message">
 </p>
 
 Screenshots use a local demo server.
@@ -40,6 +41,7 @@ Screenshots use a local demo server.
 - Reconnect and token auto-renew
 - Images: thumbnails in chat, tap for full screen, send from the gallery
 - Voice messages: tap to play/pause, duration shown; one player at a time
+- Record and send voice messages with the Voice button (tap to start, tap Stop to send; AAC/M4A)
 - Built-in image file browser, independent of the BB10 Android gallery picker
 - UI follows the system language (English / Chinese)
 - Optional self-signed certificate mode for trusted LANs
@@ -94,16 +96,16 @@ sh lint.sh
 Current release APK:
 
 ```
-SHA-256: 613963b7f8f9c8d10a0f97c8d8bcc98368f1304f170a5f78471f9b60af96cae9
+SHA-256: c87a2a4bdacb87edb8b7b7e05df8d782f98e17735c2e7a2bea20cf17cd87b75d
 Signer certificate SHA-256: 48f2af1867cca910c7f071cea914b104786d05d88b35855b8a32ffb6b748e0c7
 ```
 
-Verify with `apksigner verify --print-certs VoceChat-BB10-1.6.apk`.
+Verify with `apksigner verify --print-certs VoceChat-BB10-1.7.apk`.
 
 ## Known limitations
 
 - No system push: keep the app process alive to receive messages; closing the app means offline
-- Images and voice playback; other file types cannot be sent/downloaded. Voice codec support depends on Android 4.3 (AAC/MP3/AMR/OGG); WebM/Opus from some web clients may not play. The app cannot record/send voice yet.
+- Images and voice messages; other file types cannot be sent/downloaded. Voice playback depends on Android 4.3 codecs (AAC/MP3/AMR/OGG); WebM/Opus from some web clients may not play. Recording is tap-to-start/stop, not hold-to-talk, and requires microphone permission.
 - Image size limit: 20 MB per image
 - No reactions, pinning, forwarding, or live edit/delete updates
 - No foreground service; the system may reclaim a long-backgrounded app (it reconnects when reopened)

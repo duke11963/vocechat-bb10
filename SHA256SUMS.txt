@@ -1,4 +1,4 @@
-613963b7f8f9c8d10a0f97c8d8bcc98368f1304f170a5f78471f9b60af96cae9  VoceChat-BB10-1.6.apk
+c87a2a4bdacb87edb8b7b7e05df8d782f98e17735c2e7a2bea20cf17cd87b75d  VoceChat-BB10-1.7.apk
 
 # APK v1 signer certificate
 # DN: CN=vocc, O=BB10, C=CN

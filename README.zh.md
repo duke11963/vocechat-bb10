@@ -13,7 +13,7 @@
 到 Releases 下载最新 APK：
 
 - [下载最新版本](https://github.com/duke11963/vocechat-bb10/releases/latest)
-- 当前版本：`v1.6`（`VoceChat-BB10-1.6.apk`，约 50 KB）
+- 当前版本：`v1.7`（`VoceChat-BB10-1.7.apk`，约 52 KB）
 
 校验值见 [`SHA256SUMS.txt`](SHA256SUMS.txt)。
 
@@ -28,6 +28,7 @@
   <img src="docs/screenshots/image.png" width="240" alt="全屏图片">
   <img src="docs/screenshots/image-source.png" width="240" alt="选择图片来源">
   <img src="docs/screenshots/voice.png" width="240" alt="语音消息">
+  <img src="docs/screenshots/voice-send.png" width="240" alt="录音发送">
 </p>
 
 ## 功能
@@ -39,6 +40,7 @@
 - 断线重连、token 自动续期
 - 图片：查看缩略图、点开全屏；从系统相册或内置文件浏览器选图发送
 - 语音消息：点击播放/暂停，显示时长；一次只播放一条
+- 发送语音：点 Voice 开始录音，再点 Stop 上传发送（AAC/M4A）
 - 内置文件浏览器，不依赖 BB10 的 Android 相册选择器
 - 界面语言跟随系统：英文系统显示英文，中文系统显示中文
 - 自签名证书开关（仅建议可信局域网）
@@ -93,16 +95,16 @@ sh lint.sh
 当前 Release 的 APK：
 
 ```
-SHA-256: 613963b7f8f9c8d10a0f97c8d8bcc98368f1304f170a5f78471f9b60af96cae9
+SHA-256: c87a2a4bdacb87edb8b7b7e05df8d782f98e17735c2e7a2bea20cf17cd87b75d
 签名证书 SHA-256: 48f2af1867cca910c7f071cea914b104786d05d88b35855b8a32ffb6b748e0c7
 ```
 
-用 `apksigner verify --print-certs VoceChat-BB10-1.6.apk` 可以核对签名。
+用 `apksigner verify --print-certs VoceChat-BB10-1.7.apk` 可以核对签名。
 
 ## 已知限制
 
 - 没有系统推送：应用进程必须活着才能收消息，退出应用即离线
-- 可以查看/发送图片，并播放收到的语音；App 内还不能录音发送语音。语音能否播放取决于 Android 4.3 编解码器（AAC/MP3/AMR/OGG 通常可以，WebM/Opus 可能不行）。
+- 可以查看/发送图片、录音并发送语音、播放收到的语音；语音播放取决于 Android 4.3 编解码器（AAC/MP3/AMR/OGG 通常可以，WebM/Opus 可能不行）；录音是点击开始/再点停止，不是按住说话，需要麦克风权限。
 - 图片单张上限 20MB
 - 不支持表情回应、置顶、转发、消息编辑/撤回的实时更新
 - 没有前台服务；长时间后台可能被系统回收，重新打开后重连

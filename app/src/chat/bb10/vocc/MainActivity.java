@@ -123,7 +123,7 @@ public final class MainActivity extends Activity {
 
         TextView title = label("VoceChat", 30, TEXT, true);
         root.addView(title, matchWrap(0));
-        TextView subtitle = label(L.t("BlackBerry 10 · 本地客户端 v1.6", "BlackBerry 10 · local client v1.6"), 12, MUTED, false);
+        TextView subtitle = label(L.t("BlackBerry 10 · 本地客户端 v1.7", "BlackBerry 10 · local client v1.7"), 12, MUTED, false);
         root.addView(subtitle, matchWrap(dp(18)));
 
         serverField = edit(L.t("服务器地址（IP 默认 HTTP）", "Server URL (IP defaults to HTTP)"));

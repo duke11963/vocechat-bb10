@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.7
+
+- Voice recording and sending: tap Voice to start, tap Stop to upload and send a `vocechat/audio` message (AAC/M4A).
+- Requires the RECORD_AUDIO permission.
+- Voice playback from v1.6 and all prior features included.
+
 ## v1.6
 
 - Voice message playback: tap to play/pause, duration shown, one player at a time.

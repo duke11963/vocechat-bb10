@@ -500,7 +500,18 @@ public final class Session {
             throw new IOException(L.t("上传失败", "Upload failed"));
         }
         return sendFileMessage(type, id, uploaded.path, fileName, mime,
-                data.length, width, height);
+                data.length, width, height, "vocechat/file");
+    }
+
+    public long sendAudio(String type, int id, String fileName, String mime,
+                          byte[] data) throws IOException {
+        String fileId = prepareUpload(fileName, mime);
+        UploadResult uploaded = uploadFile(fileId, fileName, mime, data);
+        if (uploaded.path == null || uploaded.path.length() == 0) {
+            throw new IOException(L.t("上传失败", "Upload failed"));
+        }
+        return sendFileMessage(type, id, uploaded.path, fileName, mime,
+                data.length, 0, 0, "vocechat/audio");
     }
 
     private String prepareUpload(String fileName, String mime) throws IOException {
@@ -584,7 +595,8 @@ public final class Session {
     }
 
     private long sendFileMessage(String type, int id, String path, String fileName,
-                                 String mime, long size, int width, int height)
+                                 String mime, long size, int width, int height,
+                                 String messageContentType)
             throws IOException {
         try {
             JSONObject properties = new JSONObject();
@@ -605,7 +617,7 @@ public final class Session {
                     ? "/group/" + id + "/send"
                     : "/user/" + id + "/send";
             String response = apiWithHeaders("POST", sendPath, body.toString(),
-                    "vocechat/file", headers);
+                    messageContentType, headers);
             long mid = Long.parseLong(response.trim());
             if (mid > 0) {
                 seen.add(Long.valueOf(mid));
@@ -613,7 +625,7 @@ public final class Session {
             }
             return mid;
         } catch (JSONException e) {
-            throw new IOException(L.t("发送图片失败", "Failed to send image"));
+            throw new IOException(L.t("发送失败", "Failed to send"));
         } catch (NumberFormatException e) {
             throw new IOException(L.t("发送图片失败", "Failed to send image"));
         }
