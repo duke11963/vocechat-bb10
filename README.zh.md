@@ -4,6 +4,8 @@
 
 ![icon](docs/icon.png)
 
+<p align="center"><img src="docs/demo.gif" width="300" alt="VoceChat BB10 演示"></p>
+
 一个给 **BlackBerry 10（Android 4.3 / API 18）** 用的 [VoceChat](https://voce.chat/) 客户端。纯 Java、无 AndroidX、无原生库，直接 sideload APK。
 
 > 非官方客户端，与 VoceChat / Privoce 无隶属关系。
