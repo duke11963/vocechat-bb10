@@ -1,0 +1,11 @@
+.DS_Store
+app/build/
+app/vocc.keystore
+*.keystore
+*.jks
+.kspass
+downloads/
+__pycache__/
+*.pyc
+*.apk
+local.properties

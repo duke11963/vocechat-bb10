@@ -1,0 +1,5 @@
+8cad65931d4771381521604a4440f32d1ed8ff6da678a5f194d30048a59f4821  VoceChat-BB10-1.4.apk
+
+# APK v1 signer certificate
+# DN: CN=vocc, O=BB10, C=CN
+# SHA-256: 48f2af1867cca910c7f071cea914b104786d05d88b35855b8a32ffb6b748e0c7
