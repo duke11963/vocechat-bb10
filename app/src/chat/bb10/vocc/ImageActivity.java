@@ -51,7 +51,7 @@ public final class ImageActivity extends Activity {
         top.addView(back);
 
         TextView title = new TextView(this);
-        title.setText(name == null || name.length() == 0 ? "图片" : name);
+        title.setText(name == null || name.length() == 0 ? L.t("图片", "Image") : name);
         title.setTextSize(15);
         title.setTextColor(TEXT);
         title.setTypeface(Typeface.DEFAULT_BOLD);
@@ -71,7 +71,7 @@ public final class ImageActivity extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
         TextView status = new TextView(this);
-        status.setText("加载中…");
+        status.setText(L.t("加载中…", "Loading…"));
         status.setTextColor(MUTED);
         status.setTextSize(13);
         status.setGravity(Gravity.CENTER);

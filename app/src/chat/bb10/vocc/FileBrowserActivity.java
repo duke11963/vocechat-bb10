@@ -106,7 +106,7 @@ public final class FileBrowserActivity extends Activity {
                 0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
         TextView home = new TextView(this);
-        home.setText("根目录");
+        home.setText(L.t("根目录", "Root"));
         home.setTextSize(11);
         home.setTextColor(TEXT);
         home.setPadding(dp(10), 0, dp(4), 0);
@@ -141,7 +141,7 @@ public final class FileBrowserActivity extends Activity {
         listView.setAdapter(adapter);
 
         TextView empty = new TextView(this);
-        empty.setText("这个目录里没有子目录或图片\n可以点左上角 ↑ 返回上级");
+        empty.setText(L.t("这个目录里没有子目录或图片\n可以点左上角 ↑ 返回上级", "No folders or images here.\nUse ↑ to go up."));
         empty.setTextSize(13);
         empty.setTextColor(MUTED);
         empty.setGravity(Gravity.CENTER);
@@ -238,7 +238,7 @@ public final class FileBrowserActivity extends Activity {
             row.setPadding(dp(16), dp(11), dp(16), dp(11));
 
             TextView name = new TextView(FileBrowserActivity.this);
-            name.setText((file.isDirectory() ? "目录  " : "图片  ") + file.getName());
+            name.setText((file.isDirectory() ? L.t("目录  ", "Folder  ") : L.t("图片  ", "Image  ")) + file.getName());
             name.setTextSize(15);
             name.setTextColor(TEXT);
             name.setSingleLine(true);

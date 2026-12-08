@@ -197,7 +197,7 @@ public final class ChatActivity extends Activity {
                 0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
         TextView refresh = new TextView(this);
-        refresh.setText("刷新");
+        refresh.setText(L.t("刷新", "Refresh"));
         refresh.setTextSize(11);
         refresh.setTextColor(MUTED);
         refresh.setPadding(dp(8), 0, dp(8), 0);
@@ -231,7 +231,7 @@ public final class ChatActivity extends Activity {
         bottom.setPadding(dp(8), dp(6), dp(8), dp(6));
 
         input = new EditText(this);
-        input.setHint("输入消息…");
+        input.setHint(L.t("输入消息…", "Message…"));
         input.setHintTextColor(MUTED);
         input.setTextColor(TEXT);
         input.setTextSize(15);
@@ -267,7 +267,7 @@ public final class ChatActivity extends Activity {
                 0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
         pictureButton = new Button(this);
-        pictureButton.setText("图片");
+        pictureButton.setText(L.t("图片", "Image"));
         pictureButton.setTextSize(12);
         pictureButton.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
@@ -280,7 +280,7 @@ public final class ChatActivity extends Activity {
         bottom.addView(pictureButton, pictureLp);
 
         sendButton = new Button(this);
-        sendButton.setText("发送");
+        sendButton.setText(L.t("发送", "Send"));
         sendButton.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 doSend();
@@ -299,10 +299,10 @@ public final class ChatActivity extends Activity {
     private void updateStatus() {
         if (statusView == null) return;
         if (connected) {
-            statusView.setText("在线");
+            statusView.setText(L.t("在线", "Online"));
         } else {
             statusView.setText(connectionDetail == null || connectionDetail.length() == 0
-                    ? "连接中…" : "离线");
+                    ? L.t("连接中…", "Connecting…") : L.t("离线", "Offline"));
         }
     }
 
@@ -418,8 +418,8 @@ public final class ChatActivity extends Activity {
 
     private void showImageSourceDialog() {
         new AlertDialog.Builder(this)
-                .setTitle("选择图片")
-                .setItems(new String[]{"系统相册", "文件浏览"},
+                .setTitle(L.t("选择图片", "Choose image"))
+                .setItems(new String[]{L.t("系统相册", "System gallery"), L.t("文件浏览", "File browser")},
                         new DialogInterface.OnClickListener() {
                             public void onClick(DialogInterface dialog, int which) {
                                 if (which == 0) pickImage();
@@ -438,14 +438,14 @@ public final class ChatActivity extends Activity {
         intent.setType("image/*");
         intent.addCategory(Intent.CATEGORY_OPENABLE);
         try {
-            startActivityForResult(Intent.createChooser(intent, "选择图片"), REQ_IMAGE);
+            startActivityForResult(Intent.createChooser(intent, L.t("选择图片", "Choose image")), REQ_IMAGE);
         } catch (Exception e) {
             try {
                 Intent pick = new Intent(Intent.ACTION_PICK,
                         MediaStore.Images.Media.EXTERNAL_CONTENT_URI);
                 startActivityForResult(pick, REQ_IMAGE);
             } catch (Exception e2) {
-                Toast.makeText(this, "没有可用的图片选择器", Toast.LENGTH_LONG).show();
+                Toast.makeText(this, L.t("没有可用的图片选择器", "No image picker available"), Toast.LENGTH_LONG).show();
             }
         }
     }
@@ -466,7 +466,7 @@ public final class ChatActivity extends Activity {
         if (uploadingImage) return;
         uploadingImage = true;
         pictureButton.setEnabled(false);
-        Toast.makeText(this, "正在上传图片…", Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, L.t("正在上传图片…", "Uploading image…"), Toast.LENGTH_SHORT).show();
         new AsyncTask<Void, Void, Object>() {
             protected Object doInBackground(Void... params) {
                 try {
@@ -490,7 +490,7 @@ public final class ChatActivity extends Activity {
                     Toast.makeText(ChatActivity.this,
                             ((Exception) result).getMessage(), Toast.LENGTH_LONG).show();
                 } else {
-                    Toast.makeText(ChatActivity.this, "图片已发送", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(ChatActivity.this, L.t("图片已发送", "Image sent"), Toast.LENGTH_SHORT).show();
                     refreshLatest();
                 }
             }
@@ -525,14 +525,14 @@ public final class ChatActivity extends Activity {
             if (in == null && uri.getPath() != null) {
                 in = new FileInputStream(new File(uri.getPath()));
             }
-            if (in == null) throw new IOException("无法读取图片");
+            if (in == null) throw new IOException(L.t("无法读取图片", "Cannot read image"));
             ByteArrayOutputStream out = new ByteArrayOutputStream();
             byte[] buffer = new byte[8192];
             int n;
             int total = 0;
             while ((n = in.read(buffer)) >= 0) {
                 total += n;
-                if (total > maxBytes) throw new IOException("图片太大（最大 20MB）");
+                if (total > maxBytes) throw new IOException(L.t("图片太大（最大 20MB）", "Image too large (max 20 MB)"));
                 out.write(buffer, 0, n);
             }
             return out.toByteArray();
@@ -593,19 +593,19 @@ public final class ChatActivity extends Activity {
         String contentType = m.contentType == null ? "text/plain" : m.contentType;
         String text;
         if ("vocechat/file".equals(contentType)) {
-            text = "[文件] " + fileLabel(m);
+            text = L.t("[文件] ", "[File] ") + fileLabel(m);
         } else if ("vocechat/audio".equals(contentType)) {
-            text = "[语音] " + fileLabel(m);
+            text = L.t("[语音] ", "[Audio] ") + fileLabel(m);
         } else if ("vocechat/archive".equals(contentType)) {
-            text = "[压缩包] " + fileLabel(m);
+            text = L.t("[压缩包] ", "[Archive] ") + fileLabel(m);
         } else if ("vocechat/formData".equals(contentType)) {
-            text = "[表单] " + fileLabel(m);
+            text = L.t("[表单] ", "[Form] ") + fileLabel(m);
         } else {
             text = m.content == null ? "" : m.content;
         }
         text = text.replace("\r", "");
         text = text.replaceAll("[\\x00-\\x08\\x0b\\x0c\\x0e-\\x1f\\x7f]", "");
-        if ("reply".equals(m.detailType)) text = "（回复）" + text;
+        if ("reply".equals(m.detailType)) text = L.t("（回复）", "(reply) ") + text;
         return text;
     }
 
@@ -696,7 +696,7 @@ public final class ChatActivity extends Activity {
             bubble.setBackgroundDrawable(background);
 
             TextView meta = new TextView(ChatActivity.this);
-            meta.setText((self ? "我" : session.nameOf(m.fromUid))
+            meta.setText((self ? L.t("我", "Me") : session.nameOf(m.fromUid))
                     + "  " + formatTime(m.createdAt));
             meta.setTextSize(10);
             meta.setTextColor(MUTED);
@@ -728,7 +728,7 @@ public final class ChatActivity extends Activity {
                         ViewGroup.LayoutParams.MATCH_PARENT));
 
                 TextView loading = new TextView(ChatActivity.this);
-                loading.setText("图片加载中…");
+                loading.setText(L.t("图片加载中…", "Loading image…"));
                 loading.setTextSize(12);
                 loading.setTextColor(MUTED);
                 loading.setGravity(Gravity.CENTER);

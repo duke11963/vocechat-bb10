@@ -123,17 +123,17 @@ public final class MainActivity extends Activity {
 
         TextView title = label("VoceChat", 30, TEXT, true);
         root.addView(title, matchWrap(0));
-        TextView subtitle = label("BlackBerry 10 · 本地客户端 v1.4", 12, MUTED, false);
+        TextView subtitle = label(L.t("BlackBerry 10 · 本地客户端 v1.5", "BlackBerry 10 · local client v1.5"), 12, MUTED, false);
         root.addView(subtitle, matchWrap(dp(18)));
 
-        serverField = edit("服务器地址（IP 默认 HTTP）");
+        serverField = edit(L.t("服务器地址（IP 默认 HTTP）", "Server URL (IP defaults to HTTP)"));
         root.addView(serverField, matchWrap(dp(10)));
 
-        emailField = edit("邮箱");
+        emailField = edit(L.t("邮箱", "Email"));
         emailField.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
         root.addView(emailField, matchWrap(dp(10)));
 
-        passwordField = edit("密码");
+        passwordField = edit(L.t("密码", "Password"));
         passwordField.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
         passwordField.setOnEditorActionListener(new TextView.OnEditorActionListener() {
             public boolean onEditorAction(TextView v, int actionId, android.view.KeyEvent event) {
@@ -147,13 +147,13 @@ public final class MainActivity extends Activity {
         root.addView(passwordField, matchWrap(dp(12)));
 
         insecureBox = new CheckBox(this);
-        insecureBox.setText("允许自签名证书（仅限可信局域网）");
+        insecureBox.setText(L.t("允许自签名证书（仅限可信局域网）", "Allow self-signed certificate (trusted LAN only)"));
         insecureBox.setTextColor(MUTED);
         insecureBox.setTextSize(12);
         root.addView(insecureBox, matchWrap(dp(4)));
 
         loginButton = new Button(this);
-        loginButton.setText("登 录");
+        loginButton.setText(L.t("登 录", "Log in"));
         loginButton.setTextSize(16);
         loginButton.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
@@ -165,8 +165,8 @@ public final class MainActivity extends Activity {
         loginStatus = label("", 12, 0xFFFF6B6B, false);
         root.addView(loginStatus, matchWrap(dp(10)));
 
-        TextView hint = label("文本聊天客户端。登录后保持 Term49 之外的独立进程运行；\n"
-                + "关闭应用即离线，没有系统级推送。", 11, MUTED, false);
+        TextView hint = label(L.t("文本聊天客户端。保持应用运行才能在线；\n", "Text chat client. Keep the app running to stay online;\n")
+                + L.t("关闭应用即离线，没有系统级推送。", "closing the app means offline; no system push."), 11, MUTED, false);
         hint.setPadding(0, dp(22), 0, 0);
         root.addView(hint, matchWrap(0));
 
@@ -190,11 +190,11 @@ public final class MainActivity extends Activity {
         final String password = passwordField.getText().toString();
         final boolean allowInsecure = insecureBox.isChecked();
         if (server.length() == 0 || email.length() == 0 || password.length() == 0) {
-            loginStatus.setText("请填写服务器、邮箱和密码");
+            loginStatus.setText(L.t("请填写服务器、邮箱和密码", "Enter server, email and password"));
             return;
         }
         loginButton.setEnabled(false);
-        loginStatus.setText("登录中…");
+        loginStatus.setText(L.t("登录中…", "Logging in…"));
         new AsyncTask<Void, Void, String>() {
             protected String doInBackground(Void... params) {
                 try {
@@ -234,7 +234,7 @@ public final class MainActivity extends Activity {
         header.addView(title);
         headerSubtitle = label("", 12, MUTED, false);
         header.addView(headerSubtitle);
-        headerStatus = label("连接中…", 11, MUTED, false);
+        headerStatus = label(L.t("连接中…", "Connecting…"), 11, MUTED, false);
         header.addView(headerStatus);
         root.addView(header, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -269,7 +269,7 @@ public final class MainActivity extends Activity {
         footer.setPadding(dp(10), dp(8), dp(10), dp(8));
 
         Button refresh = new Button(this);
-        refresh.setText("刷新");
+        refresh.setText(L.t("刷新", "Refresh"));
         refresh.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 refreshDirectory(true);
@@ -278,7 +278,7 @@ public final class MainActivity extends Activity {
         footer.addView(refresh, weightWrap());
 
         Button logout = new Button(this);
-        logout.setText("退出");
+        logout.setText(L.t("退出", "Log out"));
         logout.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 confirmLogout();
@@ -303,10 +303,10 @@ public final class MainActivity extends Activity {
         String srv = session.getServer();
         headerSubtitle.setText((who == null ? "" : who) + "  ·  " + (srv == null ? "" : srv));
         if (connected) {
-            headerStatus.setText("在线");
+            headerStatus.setText(L.t("在线", "Online"));
         } else {
             headerStatus.setText(connectionDetail == null || connectionDetail.length() == 0
-                    ? "连接中…" : "离线 · " + connectionDetail);
+                    ? L.t("连接中…", "Connecting…") : L.t("离线 · ", "Offline · ") + connectionDetail);
         }
     }
 
@@ -317,9 +317,9 @@ public final class MainActivity extends Activity {
             return;
         }
         List<Session.Group> groups = session.getGroups();
-        rows.add(Row.header("群组"));
+        rows.add(Row.header(L.t("群组", "Groups")));
         if (groups.isEmpty()) {
-            rows.add(Row.header("（没有群组）"));
+            rows.add(Row.header(L.t("（没有群组）", "(no groups)")));
         } else {
             for (int i = 0; i < groups.size(); i++) {
                 Session.Group g = groups.get(i);
@@ -327,9 +327,9 @@ public final class MainActivity extends Activity {
             }
         }
         List<Session.Contact> contacts = session.getContacts();
-        rows.add(Row.header("联系人"));
+        rows.add(Row.header(L.t("联系人", "Contacts")));
         if (contacts.isEmpty()) {
-            rows.add(Row.header("（没有联系人）"));
+            rows.add(Row.header(L.t("（没有联系人）", "(no contacts)")));
         } else {
             for (int i = 0; i < contacts.size(); i++) {
                 Session.Contact c = contacts.get(i);
@@ -362,9 +362,9 @@ public final class MainActivity extends Activity {
 
     private void confirmLogout() {
         new AlertDialog.Builder(this)
-                .setTitle("退出登录")
-                .setMessage("将清除本机保存的 token。")
-                .setPositiveButton("退出", new DialogInterface.OnClickListener() {
+                .setTitle(L.t("退出登录", "Log out"))
+                .setMessage(L.t("将清除本机保存的 token。", "This clears the saved token on this device."))
+                .setPositiveButton(L.t("退出", "Log out"), new DialogInterface.OnClickListener() {
                     public void onClick(DialogInterface dialog, int which) {
                         session.logout();
                         connected = false;
@@ -372,7 +372,7 @@ public final class MainActivity extends Activity {
                         showLogin();
                     }
                 })
-                .setNegativeButton("取消", null)
+                .setNegativeButton(L.t("取消", "Cancel"), null)
                 .show();
     }
 

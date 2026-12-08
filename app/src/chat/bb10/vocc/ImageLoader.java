@@ -84,7 +84,7 @@ final class ImageLoader {
                 if (bitmap != null) {
                     show(view, placeholder, bitmap);
                 } else if (placeholder != null) {
-                    placeholder.setText("图片加载失败");
+                    placeholder.setText(L.t("图片加载失败", "Image failed to load"));
                     placeholder.setVisibility(View.VISIBLE);
                 }
             }

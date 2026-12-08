@@ -1,111 +1,121 @@
 # VoceChat for BlackBerry 10 (unofficial)
 
+[中文说明](README.zh.md)
+
 ![icon](docs/icon.png)
 
-一个给 **BlackBerry 10（Android 4.3 / API 18）** 用的 [VoceChat](https://voce.chat/) 客户端。纯 Java、无 AndroidX、无原生库，直接 sideload APK。
+An unofficial [VoceChat](https://voce.chat/) client for **BlackBerry 10 (Android 4.3 / API 18)**. Plain Java, no AndroidX, no native libraries — sideload the APK and go.
+
+The UI follows the system language: English on English devices, Chinese on Chinese devices.
 
 > Unofficial client. Not affiliated with VoceChat / Privoce.
 
-## 下载
+## Download
 
-到 **Releases** 下载最新 APK：
+- [Latest release](https://github.com/duke11963/vocechat-bb10/releases/latest)
+- Current: `v1.5` (`VoceChat-BB10-1.5.apk`, ~48 KB)
 
-- [下载最新版本](https://github.com/duke11963/vocechat-bb10/releases/latest)
-- 当前版本：`v1.4`（`VoceChat-BB10-1.4.apk`，约 47 KB）
+Checksums are in [`SHA256SUMS.txt`](SHA256SUMS.txt).
 
-校验值见 [`SHA256SUMS.txt`](SHA256SUMS.txt)。
+## Screenshots
 
-## 功能
+<p align="center">
+  <img src="docs/screenshots/login.png" width="240" alt="Login">
+  <img src="docs/screenshots/conversations.png" width="240" alt="Conversations">
+  <img src="docs/screenshots/chat.png" width="240" alt="Chat">
+</p>
+<p align="center">
+  <img src="docs/screenshots/image.png" width="240" alt="Full-screen image">
+  <img src="docs/screenshots/image-source.png" width="240" alt="Choose image source">
+</p>
 
-- 文本私聊、群聊
-- 历史消息（双方消息，带发送者和时间）
-- 未读数、已读回执
-- SSE 实时消息 + 每 20 秒轮询兜底（BB10 的 SSE 可能被缓冲）
-- 断线重连、token 自动续期
-- 图片：查看缩略图、点开全屏；从系统相册或内置文件浏览器选图发送
-- 内置文件浏览器，不依赖 BB10 的 Android 相册选择器
-- 自签名证书开关（仅建议可信局域网）
+Screenshots use a local demo server.
 
-## 兼容性
+## Features
 
-| 设备 | 是否可用 |
+- Text DMs and group chats
+- History with sender and timestamp, unread counts, read receipts
+- SSE real-time messages plus a 20-second polling fallback for BB10
+- Reconnect and token auto-renew
+- Images: thumbnails in chat, tap for full screen, send from the gallery
+- Built-in image file browser, independent of the BB10 Android gallery picker
+- UI follows the system language (English / Chinese)
+- Optional self-signed certificate mode for trusted LANs
+
+## Compatibility
+
+| Device | Support |
 |---|---|
-| BB10 10.3.1+（Q10 / Q5 / Z10 / Z30 / Z3 / Leap / Classic / Passport / P'9982 / P'9983） | ✅ |
-| BB10 10.2.x 及更早 | ❌（运行时是 API 17 或更低） |
-| BlackBerry OS 7 及更早（Bold / Curve / Torch 等） | ❌（没有 Android 运行时） |
-| PlayBook | ❌（Android 播放器太老，且只支持 `.bar`） |
-| Android 系统的黑莓（KEYone / KEY2 / Motion / Priv / Aurora） | 理论可用，但建议装 VoceChat 官方客户端 |
+| BB10 10.3.1+ (Q10 / Q5 / Z10 / Z30 / Z3 / Leap / Classic / Passport / P'9982 / P'9983) | ✅ |
+| BB10 10.2.x and older | ❌ (API 17 or lower) |
+| BlackBerry OS 7 and older (Bold / Curve / Torch) | ❌ (no Android runtime) |
+| PlayBook | ❌ (Android player too old; `.bar` only) |
+| Android-based BlackBerry (KEYone / KEY2 / Motion / Priv / Aurora) | Works in theory, but the official VoceChat app is a better choice |
 
-## 安装
+## Install
 
-1. 把 APK 复制到手机存储
-2. 在 **File Manager** 里点开 APK → 安装
-3. 打开 VoceChat，填服务器地址、邮箱、密码
+1. Copy the APK to the phone.
+2. Open it in **File Manager** and install.
+3. Open VoceChat and enter your server URL, email, and password.
 
-服务器地址规则：
+Server URL rules:
 
-- 私有地址和 IPv4 字面量不写协议时默认 `http://`
-- 域名默认 `https://`
-- 想强制协议就显式写 `http://` 或 `https://`
+- Private addresses and IPv4 literals default to `http://` when no scheme is given
+- Domain names default to `https://`
+- Write `http://` or `https://` explicitly to force a scheme
 
-示例：`192.168.1.10:3009`、`https://chat.example.com`
+Examples: `192.168.1.10:3009`, `https://chat.example.com`
 
-## 构建
+## Build
 
-要求：
+Requirements:
 
 - JDK 8+
-- Android SDK：`platforms/android-18/android.jar`
-- `build-tools`（`aapt`、`d8`、`zipalign`、`apksigner`）
+- Android SDK: `platforms/android-18/android.jar`
+- `build-tools` (`aapt`, `d8`, `zipalign`, `apksigner`)
 
 ```sh
 cd app
-KS_PASS='你的签名密钥密码' sh build.sh
+KS_PASS='your-keystore-password' sh build.sh
 ```
 
-如果你没有密钥，`build.sh` 会用 `KS_PASS` 生成一个新的 `vocc.keystore`。**不要提交这个文件或密码**；发布正式升级包必须一直使用同一把密钥。
+If the keystore is missing, the script creates `app/vocc.keystore` using `KS_PASS`. **Never commit the keystore or its password.** Official updates must be signed with the same key.
 
-API 兼容性检查（需要先构建）：
+API compatibility check (after building):
 
 ```sh
 sh lint.sh
 ```
 
-## 验证
+## Verification
 
-当前 Release 的 APK：
+Current release APK:
 
 ```
-SHA-256: 8cad65931d4771381521604a4440f32d1ed8ff6da678a5f194d30048a59f4821
-签名证书 SHA-256: 48f2af1867cca910c7f071cea914b104786d05d88b35855b8a32ffb6b748e0c7
+SHA-256: ec4c74412ef42633370062f518f9277657e96959a7d25f1fa7fb0224c5e0fe6a
+Signer certificate SHA-256: 48f2af1867cca910c7f071cea914b104786d05d88b35855b8a32ffb6b748e0c7
 ```
 
-用 `apksigner verify --print-certs VoceChat-BB10-1.4.apk` 可以核对签名。
+Verify with `apksigner verify --print-certs VoceChat-BB10-1.5.apk`.
 
-## 已知限制
+## Known limitations
 
-- 没有系统推送：应用进程必须活着才能收消息，退出应用即离线
-- 只能发图片，不能发其他文件；语音/压缩包只显示文件名
-- 图片单张上限 20MB
-- 不支持表情回应、置顶、转发、消息编辑/撤回的实时更新
-- 没有前台服务；长时间后台可能被系统回收，重新打开后重连
-- 在 App 内输入服务器地址和密码；token 存在应用私有 `SharedPreferences`
+- No system push: keep the app process alive to receive messages; closing the app means offline
+- Images only: other file types cannot be sent/downloaded; audio/archives show a filename placeholder
+- Image size limit: 20 MB per image
+- No reactions, pinning, forwarding, or live edit/delete updates
+- No foreground service; the system may reclaim a long-backgrounded app (it reconnects when reopened)
+- The token is stored in the app-private `SharedPreferences`
 
-## 安全
+## Security
 
-- 支持 HTTP 服务器，但 HTTP 下密码和消息是明文传输；公网使用建议配 HTTPS
-- “允许自签名证书”会关闭证书校验，只在可信局域网使用
-- 应用不含统计/追踪 SDK
-- 详见 [PRIVACY.md](PRIVACY.md)
+- HTTP servers are supported, but passwords and messages are cleartext over HTTP. Prefer HTTPS on the public internet.
+- "Allow self-signed certificate" disables certificate and hostname verification; use it only on a trusted LAN.
+- No analytics or tracking SDKs.
+- See [PRIVACY.md](PRIVACY.md).
 
-## 许可证与免责声明
+## License & disclaimer
 
-- 代码：[MIT](LICENSE)
-- 内置 ISRG Root X1/X2 证书来自 Let's Encrypt（公开证书）
-- “VoceChat” 是 VoceChat / Privoce 的名称；本项目是非官方客户端，与官方无隶属关系
-
----
-
-## English summary
-
-An unofficial VoceChat client for BlackBerry 10 (Android 4.3 / API 18), written in plain Java with no AndroidX and no native libraries. It supports text chats, history, unread counts, SSE plus polling fallback, image viewing and sending, and a built-in image file browser. Download the APK from Releases, sideload it with File Manager, and log in with your VoceChat server.
+- Code: [MIT](LICENSE)
+- Bundled ISRG Root X1/X2 certificates are public Let's Encrypt roots
+- "VoceChat" is the name of VoceChat / Privoce; this is an unofficial client with no affiliation

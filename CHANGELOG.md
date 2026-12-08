@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.5
+
+- Bilingual UI: follows the system language (English on English devices, Chinese on Chinese devices).
+- English README with screenshots; Chinese README kept as README.zh.md.
+
 ## v1.4
 
 - Built-in image file browser (choose "文件浏览" after tapping 图片), so BB10 does not depend on the system gallery picker.

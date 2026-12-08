@@ -8,9 +8,10 @@
 - 收到的图片显示缩略图，点开可全屏查看
 - 聊天页底部 **图片** 按钮可从系统相册或内置文件浏览器选图上传并发送
 - 内置文件浏览器：系统相册不可用时，直接在手机存储里浏览图片
-- 产物：`app/build/vocc-bb10.apk`（约 47 KB）
+- 界面语言：英文系统显示英文，中文系统显示中文（v1.5+）
+- 产物：`app/build/vocc-bb10.apk`（约 48 KB）
 
-> 本仓库只包含 Android APK 客户端（`app/`）。
+> 如果你更习惯终端，仍然可以用 [`vocechat.md`](vocechat.md) 里的 `vocc` TUI。两者连接同一个服务器，二选一即可。
 
 ---
 
@@ -215,7 +216,7 @@ Q10_PASS='开发者模式密码' scp -O app/build/vocc-bb10.apk \
 
 已完成：
 
-- `app/build.sh` 构建成功，产物 `47 KB`
+- `app/build.sh` 构建成功，产物 `48 KB`
 - `apksigner verify --min-sdk-version 18`：**v1 签名通过**
 - `lint --check NewApi`（minSdk 18）：**No issues found**
 - Android 模拟器（API 37）实测：

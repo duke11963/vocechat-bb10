@@ -35,7 +35,7 @@ final class SseClient implements Runnable {
                 session.ensureToken();
                 final String server = session.getServer();
                 final String token = session.getToken();
-                if (server == null || token == null) throw new IOException("未登录");
+                if (server == null || token == null) throw new IOException(L.t("未登录", "Not logged in"));
 
                 String url = server + "/api/user/events?limit=20&api-key="
                         + URLEncoder.encode(token, "UTF-8");
@@ -65,7 +65,7 @@ final class SseClient implements Runnable {
                         } catch (final Exception renewError) {
                             session.post(new Runnable() {
                                 public void run() {
-                                    session.dispatchSessionEnded("登录已过期，请重新登录");
+                                    session.dispatchSessionEnded(L.t("登录已过期，请重新登录", "Session expired; please log in again"));
                                 }
                             });
                             break;

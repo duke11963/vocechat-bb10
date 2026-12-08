@@ -200,7 +200,7 @@ public final class Session {
     }
 
     public String nameOf(int id) {
-        if (id == uid) return name == null || name.length() == 0 ? "我" : name;
+        if (id == uid) return name == null || name.length() == 0 ? L.t("我", "Me") : name;
         String n = names.get(Integer.valueOf(id));
         return n == null ? "u" + id : n;
     }
@@ -278,31 +278,31 @@ public final class Session {
         } catch (Net.HttpError e) {
             throw new IOException(loginErrorMessage(e.status));
         } catch (JSONException e) {
-            throw new IOException("服务器返回格式错误: " + e.getMessage());
+            throw new IOException(L.t("服务器返回格式错误: ", "Unexpected server response: ") + e.getMessage());
         }
     }
 
     private static String loginErrorMessage(int status) {
         switch (status) {
             case 401:
-                return "邮箱或密码错误";
+                return L.t("邮箱或密码错误", "Wrong email or password");
             case 403:
-                return "服务器不允许密码登录";
+                return L.t("服务器不允许密码登录", "Password login is disabled");
             case 404:
-                return "用户不存在";
+                return L.t("用户不存在", "User does not exist");
             case 409:
-                return "邮箱冲突";
+                return L.t("邮箱冲突", "Email conflict");
             case 410:
-                return "账号未关联";
+                return L.t("账号未关联", "Account not linked");
             case 423:
-                return "账号已被冻结";
+                return L.t("账号已被冻结", "Account frozen");
             default:
-                return "登录失败（HTTP " + status + "）";
+                return L.t("登录失败（HTTP ", "Login failed (HTTP ") + status + L.t("）", ")");
         }
     }
 
     synchronized void ensureToken() throws IOException {
-        if (token == null || token.length() == 0) throw new IOException("未登录");
+        if (token == null || token.length() == 0) throw new IOException(L.t("未登录", "Not logged in"));
         if (expiresAt > 0 && System.currentTimeMillis() > expiresAt - 60000L) {
             renewToken();
         }
@@ -310,7 +310,7 @@ public final class Session {
 
     synchronized void renewToken() throws IOException {
         if (refreshToken == null || refreshToken.length() == 0) {
-            throw new IOException("登录已过期，请重新登录");
+            throw new IOException(L.t("登录已过期，请重新登录", "Session expired; please log in again"));
         }
         try {
             JSONObject body = new JSONObject();
@@ -325,7 +325,7 @@ public final class Session {
             expiresAt = ttl > 0 ? System.currentTimeMillis() + ttl * 1000L : 0;
             savePrefs();
         } catch (JSONException e) {
-            throw new IOException("续期失败: " + e.getMessage());
+            throw new IOException(L.t("续期失败: ", "Token renew failed: ") + e.getMessage());
         }
     }
 
@@ -370,11 +370,11 @@ public final class Session {
             if (firstError == null) firstError = asIOException(e);
         }
         if (users == null && contactArray == null) {
-            throw firstError != null ? firstError : new IOException("无法加载会话列表");
+            throw firstError != null ? firstError : new IOException(L.t("无法加载会话列表", "Could not load conversations"));
         }
 
         Map<Integer, String> newNames = new ConcurrentHashMap<Integer, String>();
-        if (uid > 0) newNames.put(Integer.valueOf(uid), name == null ? "我" : name);
+        if (uid > 0) newNames.put(Integer.valueOf(uid), name == null ? L.t("我", "Me") : name);
 
         if (users != null) {
             for (int i = 0; i < users.length(); i++) {
@@ -453,7 +453,7 @@ public final class Session {
                 if (m != null) result.add(m);
             }
         } catch (JSONException e) {
-            throw new IOException("历史消息格式错误");
+            throw new IOException(L.t("历史消息格式错误", "Unexpected history response"));
         }
         Collections.sort(result, new Comparator<Message>() {
             public int compare(Message a, Message b) {
@@ -497,7 +497,7 @@ public final class Session {
         String fileId = prepareUpload(fileName, mime);
         UploadResult uploaded = uploadFile(fileId, fileName, mime, data);
         if (uploaded.path == null || uploaded.path.length() == 0) {
-            throw new IOException("上传失败");
+            throw new IOException(L.t("上传失败", "Upload failed"));
         }
         return sendFileMessage(type, id, uploaded.path, fileName, mime,
                 data.length, width, height);
@@ -512,10 +512,10 @@ public final class Session {
                     body.toString(), "application/json");
             Object value = new JSONTokener(response).nextValue();
             String fileId = String.valueOf(value);
-            if (fileId.length() == 0) throw new IOException("上传准备失败");
+            if (fileId.length() == 0) throw new IOException(L.t("上传准备失败", "Upload preparation failed"));
             return fileId;
         } catch (JSONException e) {
-            throw new IOException("上传准备失败");
+            throw new IOException(L.t("上传准备失败", "Upload preparation failed"));
         }
     }
 
@@ -567,7 +567,7 @@ public final class Session {
                     continue;
                 }
                 if (code < 200 || code >= 300) {
-                    throw new IOException("上传失败（HTTP " + code + "）");
+                    throw new IOException(L.t("上传失败（HTTP ", "Upload failed (HTTP ") + code + L.t("）", ")"));
                 }
                 JSONObject result = new JSONObject(text);
                 UploadResult uploaded = new UploadResult();
@@ -575,12 +575,12 @@ public final class Session {
                 uploaded.size = result.optLong("size", data.length);
                 return uploaded;
             } catch (JSONException e) {
-                throw new IOException("上传响应格式错误");
+                throw new IOException(L.t("上传响应格式错误", "Unexpected upload response"));
             } finally {
                 if (conn != null) conn.disconnect();
             }
         }
-        throw new IOException("上传失败");
+        throw new IOException(L.t("上传失败", "Upload failed"));
     }
 
     private long sendFileMessage(String type, int id, String path, String fileName,
@@ -613,9 +613,9 @@ public final class Session {
             }
             return mid;
         } catch (JSONException e) {
-            throw new IOException("发送图片失败");
+            throw new IOException(L.t("发送图片失败", "Failed to send image"));
         } catch (NumberFormatException e) {
-            throw new IOException("发送图片失败");
+            throw new IOException(L.t("发送图片失败", "Failed to send image"));
         }
     }
 
@@ -731,7 +731,7 @@ public final class Session {
                 dispatchDirectory();
             } else if ("kick".equals(type)) {
                 stopSse();
-                dispatchSessionEnded(event.optString("reason", "会话已结束"));
+                dispatchSessionEnded(event.optString("reason", L.t("会话已结束", "Session ended")));
             }
         } catch (JSONException ignored) {
         }
@@ -870,7 +870,7 @@ public final class Session {
 
     private static String normalizeServer(String input) throws IOException {
         String s = input == null ? "" : input.trim();
-        if (s.length() == 0) throw new IOException("请填写服务器地址");
+        if (s.length() == 0) throw new IOException(L.t("请填写服务器地址", "Enter the server URL"));
         if (!s.startsWith("http://") && !s.startsWith("https://")) {
             String host = s;
             int slash = host.indexOf('/');
