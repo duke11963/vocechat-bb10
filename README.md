@@ -120,6 +120,45 @@ Verify with `apksigner verify --print-certs VoceChat-BB10-1.7.apk`.
 - No analytics or tracking SDKs.
 - See [PRIVACY.md](PRIVACY.md).
 
+## FAQ
+
+### Do I need the keystore to install or use the app?
+
+No. The keystore is the private signing key used by the publisher to sign releases. End users never need it. The published APK is self-contained: it includes the app code, the bundled CA roots and the public signature certificate. The private key is not in the APK.
+
+### What do I need to use it?
+
+- A BB10 10.3.1+ phone (Q10, Q5, Z10, Z30, Z3, Leap, Classic, Passport, P'9982/P'9983)
+- The APK from Releases
+- A VoceChat server and account
+- Network access to that server
+
+No keystore, source code, Mac, build tools or Google Play Services are required.
+
+### Does the app include a chat server?
+
+No. It is a client only. Enter your own VoceChat server URL at login. Without a server/account, the app stays on the login screen.
+
+### Why does Android warn that the app was built for an older Android / unknown developer?
+
+It targets Android 4.3 (API 18) and is self-signed for sideloading. On a real BB10 device the modern Android "older version" dialog does not appear; the install is a normal sideload. The "unknown developer" warning is expected for any self-signed APK.
+
+### What happens if the keystore is lost?
+
+Existing installed APKs keep working. Future updates must be signed with the same key, otherwise users have to uninstall the old app before installing the new build. Back up `vocc.keystore` and its password.
+
+### Can someone rebuild from source?
+
+Yes. A build made with your own keystore has a different signature and cannot overwrite the official app; install it separately or uninstall the official one first. The published APK remains usable.
+
+### Is this an official VoceChat client?
+
+No. It is an unofficial client, not affiliated with VoceChat / Privoce.
+
+### Where is my data stored?
+
+The server URL and token are in the app-private SharedPreferences; the password is not stored. HTTP servers transmit data in cleartext; prefer HTTPS outside a trusted LAN.
+
 ## License & disclaimer
 
 - Code: [MIT](LICENSE)
