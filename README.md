@@ -13,7 +13,7 @@ The UI follows the system language: English on English devices, Chinese on Chine
 ## Download
 
 - [Latest release](https://github.com/duke11963/vocechat-bb10/releases/latest)
-- Current: `v1.5` (`VoceChat-BB10-1.5.apk`, ~48 KB)
+- Current: `v1.6` (`VoceChat-BB10-1.6.apk`, ~50 KB)
 
 Checksums are in [`SHA256SUMS.txt`](SHA256SUMS.txt).
 
@@ -27,6 +27,7 @@ Checksums are in [`SHA256SUMS.txt`](SHA256SUMS.txt).
 <p align="center">
   <img src="docs/screenshots/image.png" width="240" alt="Full-screen image">
   <img src="docs/screenshots/image-source.png" width="240" alt="Choose image source">
+  <img src="docs/screenshots/voice.png" width="240" alt="Voice message">
 </p>
 
 Screenshots use a local demo server.
@@ -38,6 +39,7 @@ Screenshots use a local demo server.
 - SSE real-time messages plus a 20-second polling fallback for BB10
 - Reconnect and token auto-renew
 - Images: thumbnails in chat, tap for full screen, send from the gallery
+- Voice messages: tap to play/pause, duration shown; one player at a time
 - Built-in image file browser, independent of the BB10 Android gallery picker
 - UI follows the system language (English / Chinese)
 - Optional self-signed certificate mode for trusted LANs
@@ -92,16 +94,16 @@ sh lint.sh
 Current release APK:
 
 ```
-SHA-256: ec4c74412ef42633370062f518f9277657e96959a7d25f1fa7fb0224c5e0fe6a
+SHA-256: 613963b7f8f9c8d10a0f97c8d8bcc98368f1304f170a5f78471f9b60af96cae9
 Signer certificate SHA-256: 48f2af1867cca910c7f071cea914b104786d05d88b35855b8a32ffb6b748e0c7
 ```
 
-Verify with `apksigner verify --print-certs VoceChat-BB10-1.5.apk`.
+Verify with `apksigner verify --print-certs VoceChat-BB10-1.6.apk`.
 
 ## Known limitations
 
 - No system push: keep the app process alive to receive messages; closing the app means offline
-- Images only: other file types cannot be sent/downloaded; audio/archives show a filename placeholder
+- Images and voice playback; other file types cannot be sent/downloaded. Voice codec support depends on Android 4.3 (AAC/MP3/AMR/OGG); WebM/Opus from some web clients may not play. The app cannot record/send voice yet.
 - Image size limit: 20 MB per image
 - No reactions, pinning, forwarding, or live edit/delete updates
 - No foreground service; the system may reclaim a long-backgrounded app (it reconnects when reopened)

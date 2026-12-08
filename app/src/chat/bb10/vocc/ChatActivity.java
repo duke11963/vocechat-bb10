@@ -8,6 +8,8 @@ import android.database.Cursor;
 import android.graphics.BitmapFactory;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
+import android.media.AudioManager;
+import android.media.MediaPlayer;
 import android.net.Uri;
 import android.os.AsyncTask;
 import android.os.Bundle;
@@ -81,6 +83,12 @@ public final class ChatActivity extends Activity {
     private boolean connected;
     private String connectionDetail;
 
+    private MediaPlayer voicePlayer;
+    private long playingVoiceMid = -1;
+    private TextView voiceIconView;
+    private TextView voiceTimeView;
+    private String voiceTimeText = "";
+
     private final Handler pollHandler = new Handler(Looper.getMainLooper());
     private final Runnable pollTask = new Runnable() {
         public void run() {
@@ -153,6 +161,7 @@ public final class ChatActivity extends Activity {
     @Override
     protected void onPause() {
         pollHandler.removeCallbacks(pollTask);
+        stopVoice();
         session.setActiveKey(null);
         session.removeListener(listener);
         super.onPause();
@@ -161,6 +170,7 @@ public final class ChatActivity extends Activity {
     @Override
     protected void onDestroy() {
         pollHandler.removeCallbacks(pollTask);
+        stopVoice();
         super.onDestroy();
     }
 
@@ -562,6 +572,117 @@ public final class ChatActivity extends Activity {
         return "image/jpeg";
     }
 
+    private boolean isAudio(Session.Message message) {
+        if (message == null) return false;
+        if ("vocechat/audio".equals(message.contentType)) return true;
+        if (!"vocechat/file".equals(message.contentType)) return false;
+        String mime = message.fileMime == null ? ""
+                : message.fileMime.toLowerCase(Locale.US);
+        return mime.startsWith("audio/");
+    }
+
+    private void playVoice(final Session.Message message, final TextView icon,
+                           final TextView timeView) {
+        if (message.content == null || message.content.length() == 0) return;
+        if (playingVoiceMid == message.mid && voicePlayer != null) {
+            voiceIconView = icon;
+            voiceTimeView = timeView;
+            try {
+                if (voicePlayer.isPlaying()) {
+                    voicePlayer.pause();
+                    icon.setText("▶");
+                } else {
+                    voicePlayer.start();
+                    icon.setText("■");
+                }
+            } catch (Exception e) {
+                releaseVoice();
+            }
+            return;
+        }
+
+        stopVoice();
+        playingVoiceMid = message.mid;
+        voiceIconView = icon;
+        voiceTimeView = timeView;
+        icon.setText("■");
+
+        MediaPlayer player = new MediaPlayer();
+        voicePlayer = player;
+        player.setAudioStreamType(AudioManager.STREAM_MUSIC);
+        player.setOnPreparedListener(new MediaPlayer.OnPreparedListener() {
+            public void onPrepared(MediaPlayer mp) {
+                voiceTimeText = formatDuration(mp.getDuration());
+                if (voiceTimeView != null) voiceTimeView.setText(voiceTimeText);
+                if (voiceIconView != null) voiceIconView.setText("■");
+                try {
+                    mp.start();
+                } catch (Exception e) {
+                    releaseVoice();
+                }
+            }
+        });
+        player.setOnCompletionListener(new MediaPlayer.OnCompletionListener() {
+            public void onCompletion(MediaPlayer mp) {
+                releaseVoice();
+            }
+        });
+        player.setOnErrorListener(new MediaPlayer.OnErrorListener() {
+            public boolean onError(MediaPlayer mp, int what, int extra) {
+                Toast.makeText(ChatActivity.this,
+                        L.t("无法播放此语音", "Cannot play this audio"),
+                        Toast.LENGTH_LONG).show();
+                releaseVoice();
+                return true;
+            }
+        });
+        try {
+            player.setDataSource(ImageLoader.resourceUrl(session, message.content, false));
+            player.prepareAsync();
+        } catch (Exception e) {
+            Toast.makeText(ChatActivity.this,
+                    L.t("无法播放此语音", "Cannot play this audio"),
+                    Toast.LENGTH_LONG).show();
+            releaseVoice();
+        }
+    }
+
+    private void stopVoice() {
+        MediaPlayer player = voicePlayer;
+        if (player != null) {
+            try {
+                player.stop();
+            } catch (Exception ignored) {
+            }
+        }
+        releaseVoice();
+    }
+
+    private void releaseVoice() {
+        MediaPlayer player = voicePlayer;
+        voicePlayer = null;
+        if (player != null) {
+            try {
+                player.reset();
+            } catch (Exception ignored) {
+            }
+            try {
+                player.release();
+            } catch (Exception ignored) {
+            }
+        }
+        if (voiceIconView != null) voiceIconView.setText("▶");
+        voiceIconView = null;
+        voiceTimeView = null;
+        voiceTimeText = "";
+        playingVoiceMid = -1;
+    }
+
+    private String formatDuration(int milliseconds) {
+        int totalSeconds = Math.max(0, milliseconds) / 1000;
+        return String.format(Locale.US, "%d:%02d", totalSeconds / 60, totalSeconds % 60);
+    }
+
     private void append(Session.Message message) {
         if (message.mid > 0) {
             Long id = Long.valueOf(message.mid);
@@ -702,7 +823,45 @@ public final class ChatActivity extends Activity {
             meta.setTextColor(MUTED);
             bubble.addView(meta);
 
-            if (ImageLoader.isImage(m)) {
+            if (isAudio(m)) {
+                LinearLayout voice = new LinearLayout(ChatActivity.this);
+                voice.setOrientation(LinearLayout.HORIZONTAL);
+                voice.setGravity(Gravity.CENTER_VERTICAL);
+                voice.setPadding(0, dp(2), 0, dp(2));
+
+                final TextView voiceIcon = new TextView(ChatActivity.this);
+                voiceIcon.setText(m.mid == playingVoiceMid && voicePlayer != null
+                        && voicePlayer.isPlaying() ? "■" : "▶");
+                voiceIcon.setTextSize(18);
+                voiceIcon.setTextColor(TEXT);
+                voiceIcon.setPadding(0, 0, dp(8), 0);
+                voice.addView(voiceIcon);
+
+                TextView voiceLabel = new TextView(ChatActivity.this);
+                voiceLabel.setText(L.t("语音消息", "Voice message"));
+                voiceLabel.setTextSize(15);
+                voiceLabel.setTextColor(TEXT);
+                voice.addView(voiceLabel);
+
+                final TextView voiceTime = new TextView(ChatActivity.this);
+                voiceTime.setText(m.mid == playingVoiceMid && voiceTimeText.length() > 0
+                        ? voiceTimeText : "0:00");
+                voiceTime.setTextSize(11);
+                voiceTime.setTextColor(MUTED);
+                voiceTime.setPadding(dp(10), 0, 0, 0);
+                voice.addView(voiceTime);
+
+                voice.setOnClickListener(new View.OnClickListener() {
+                    public void onClick(View v) {
+                        playVoice(m, voiceIcon, voiceTime);
+                    }
+                });
+                bubble.addView(voice);
+                if (m.mid == playingVoiceMid) {
+                    voiceIconView = voiceIcon;
+                    voiceTimeView = voiceTime;
+                }
+            } else if (ImageLoader.isImage(m)) {
                 int screenWidth = getResources().getDisplayMetrics().widthPixels;
                 int maxWidth = (int) (screenWidth * 0.72f);
                 int maxHeight = dp(260);

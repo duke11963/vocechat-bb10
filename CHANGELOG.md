@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.6
+
+- Voice message playback: tap to play/pause, duration shown, one player at a time.
+- Uses Android 4.3's codecs; AAC/M4A, MP3, AMR and OGG usually work, WebM/Opus may not.
+- Voice messages render as a WeChat-style bubble with a play icon and duration.
+
 ## v1.5
 
 - Bilingual UI: follows the system language (English on English devices, Chinese on Chinese devices).
