@@ -10,7 +10,7 @@
 
 到 **Releases** 下载最新 APK：
 
-- [下载最新版本](../../releases/latest)
+- [下载最新版本](https://github.com/duke11963/vocechat-bb10/releases/latest)
 - 当前版本：`v1.4`（`VoceChat-BB10-1.4.apk`，约 47 KB）
 
 校验值见 [`SHA256SUMS.txt`](SHA256SUMS.txt)。
