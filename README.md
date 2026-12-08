@@ -4,6 +4,8 @@
 
 ![icon](docs/icon.png)
 
+<p align="center"><img src="docs/demo.gif" width="300" alt="VoceChat BB10 demo"></p>
+
 An unofficial [VoceChat](https://voce.chat/) client for **BlackBerry 10 (Android 4.3 / API 18)**. Plain Java, no AndroidX, no native libraries — sideload the APK and go.
 
 The UI follows the system language: English on English devices, Chinese on Chinese devices.
