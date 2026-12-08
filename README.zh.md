@@ -119,6 +119,45 @@ SHA-256: c87a2a4bdacb87edb8b7b7e05df8d782f98e17735c2e7a2bea20cf17cd87b75d
 - 应用不含统计/追踪 SDK
 - 详见 [PRIVACY.md](PRIVACY.md)
 
+## FAQ / 常见问题
+
+### 安装和使用需要 keystore 吗？
+
+不需要。keystore 是发布者用来签名升级包的私钥，普通用户完全用不到。发布出来的 APK 是自包含的：包含应用代码、内置 CA 根证书和公开的签名证书；私钥不在 APK 里。
+
+### 需要准备什么才能用？
+
+- BB10 10.3.1+ 手机（Q10、Q5、Z10、Z30、Z3、Leap、Classic、Passport、P'9982/P'9983）
+- 从 Releases 下载的 APK
+- 一个 VoceChat 服务器和账号
+- 能访问该服务器的网络
+
+不需要 keystore、源码、Mac、构建工具或 Google 服务。
+
+### App 自带聊天服务器吗？
+
+不带。它只是客户端，登录时要填自己的 VoceChat 服务器地址。没有服务器/账号的话，App 会停在登录页。
+
+### 为什么 Android 提示“为旧版 Android 构建”或“未知开发者”？
+
+它面向 Android 4.3（API 18），并且是自签名 APK。真实 BB10 上不会出现现代 Android 的“旧版本”提示，安装就是普通 sideload；“未知开发者”对任何自签名 APK 都是正常的。
+
+### keystore 丢了会怎样？
+
+已经安装的 APK 继续能用。以后的升级包必须用同一把密钥签名，否则用户要先卸载旧版才能装新版。请备份 `vocc.keystore` 和密码。
+
+### 别人可以从源码重新编译吗？
+
+可以。用他们自己的 keystore 编译出来的是另一个签名，不能覆盖官方 App；需要单独安装或先卸载官方版。官方发布的 APK 不受影响，照常可用。
+
+### 这是官方 VoceChat 客户端吗？
+
+不是，是非官方客户端，与 VoceChat / Privoce 无隶属关系。
+
+### 我的数据存在哪里？
+
+服务器地址和 token 存在应用私有 SharedPreferences 里；密码不保存。HTTP 下数据是明文传输，公网建议用 HTTPS。
+
 ## 许可证与免责声明
 
 - 代码：[MIT](LICENSE)
