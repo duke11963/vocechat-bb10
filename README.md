@@ -100,6 +100,8 @@ SHA-256: c87a2a4bdacb87edb8b7b7e05df8d782f98e17735c2e7a2bea20cf17cd87b75d
 Signer certificate SHA-256: 48f2af1867cca910c7f071cea914b104786d05d88b35855b8a32ffb6b748e0c7
 ```
 
+Verified on a real BlackBerry Q10 (v1.7): install, login, text chat, voice recording, sending and playback.
+
 Verify with `apksigner verify --print-certs VoceChat-BB10-1.7.apk`.
 
 ## Known limitations

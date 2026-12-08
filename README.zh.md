@@ -99,6 +99,8 @@ SHA-256: c87a2a4bdacb87edb8b7b7e05df8d782f98e17735c2e7a2bea20cf17cd87b75d
 签名证书 SHA-256: 48f2af1867cca910c7f071cea914b104786d05d88b35855b8a32ffb6b748e0c7
 ```
 
+已在 BlackBerry Q10 真机验证 v1.7：安装、登录、文字聊天、语音录音/发送/播放。
+
 用 `apksigner verify --print-certs VoceChat-BB10-1.7.apk` 可以核对签名。
 
 ## 已知限制
